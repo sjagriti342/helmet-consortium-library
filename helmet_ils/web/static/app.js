@@ -267,6 +267,37 @@ function activateTab(tabName) {
   });
 }
 
+async function queryLiveFinnaHelmet({ lookfor, type = "AllFields", format = "", limit = 6, lng = "en-gb" }) {
+  const proxyParams = new URLSearchParams({
+    lookfor,
+    type,
+    format,
+    limit: String(limit),
+    lng,
+  });
+  try {
+    return await api(`/api/finna/live-search?${proxyParams.toString()}`);
+  } catch {
+    // Cloud egress IPs (e.g., Render) may get 403 from api.finna.fi WAF;
+    // api.finna.fi supports Access-Control-Allow-Origin: * for direct browser CORS requests.
+    const corsParams = new URLSearchParams({
+      lookfor,
+      type,
+      limit: String(limit),
+      lng,
+    });
+    corsParams.append("filter[]", 'building:"0/Helmet/"');
+    corsParams.append("facet[]", "format");
+    corsParams.append("facet[]", "building");
+    if (format) corsParams.append("filter[]", `format:"${format}"`);
+    const res = await fetch(`https://api.finna.fi/api/v1/search?${corsParams.toString()}`, {
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) throw new Error(`Finna API returned HTTP ${res.status}`);
+    return await res.json();
+  }
+}
+
 async function runSearch() {
   const params = buildSearchParams();
   const data = await api(`/search/?${params.toString()}`);
@@ -357,9 +388,12 @@ async function runSearch() {
   if (state.query) {
     try {
       const liveTypeMap = { allfields: "AllFields", title: "Title", author: "Author", subject: "Subject", isbn: "AllFields" };
-      const live = await api(
-        `/api/finna/live-search?lookfor=${encodeURIComponent(state.query)}&type=${liveTypeMap[state.searchType] || "AllFields"}&limit=6&lng=${state.lang}`
-      );
+      const live = await queryLiveFinnaHelmet({
+        lookfor: state.query,
+        type: liveTypeMap[state.searchType] || "AllFields",
+        limit: 6,
+        lng: state.lang,
+      });
       window._lastLiveFinnaRecords = live.records || [];
       if (window._lastLiveFinnaRecords.length > 0) {
         document.getElementById("results-count").textContent =
@@ -807,16 +841,15 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("finna-live-form").onsubmit = async (e) => {
     e.preventDefault();
     const raw = Object.fromEntries(new FormData(e.target));
-    const p = new URLSearchParams({
-      lookfor: raw.lookfor,
-      type: raw.type,
-      format: raw.format || "",
-      limit: "6",
-      lng: state.lang,
-    });
     document.getElementById("finna-live-meta").textContent = "Querying https://api.finna.fi/api/v1/search ...";
     try {
-      const data = await api(`/api/finna/live-search?${p.toString()}`);
+      const data = await queryLiveFinnaHelmet({
+        lookfor: raw.lookfor,
+        type: raw.type,
+        format: raw.format || "",
+        limit: 6,
+        lng: state.lang,
+      });
       document.getElementById("finna-live-meta").innerHTML =
         `Status: <strong>${data.status}</strong> · Live Helmet Matches: <strong>${data.resultCount}</strong>`;
       window._lastLiveFinnaRecords = data.records || [];

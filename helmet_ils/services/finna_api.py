@@ -15,7 +15,15 @@ from helmet_ils.services.discovery import DiscoveryService
 
 
 FINNA_API_BASE = "https://api.finna.fi/api/v1"
-USER_AGENT = "HelmetConsortiumILS/1.0 (https://helmet.finna.fi)"
+USER_AGENT = (
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 HelmetConsortiumILS/1.0"
+)
+FINNA_HEADERS = {
+    "User-Agent": USER_AGENT,
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "en-GB,en;q=0.9,fi;q=0.8",
+}
 JSONP_CALLBACK_RE = re.compile(r"^[A-Za-z_$][A-Za-z0-9_$.]*$")
 
 CITY_TO_FINNA_BUILDING: dict[str, str] = {
@@ -440,10 +448,7 @@ class FinnaApiService:
             params.append(("filter[]", f'format:"{format_filter}"'))
 
         url = f"{FINNA_API_BASE}/search?{urllib.parse.urlencode(params)}"
-        req = urllib.request.Request(
-            url,
-            headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
-        )
+        req = urllib.request.Request(url, headers=FINNA_HEADERS)
         with urllib.request.urlopen(req, timeout=12) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         data["upstream_url"] = url
@@ -458,10 +463,7 @@ class FinnaApiService:
             f"{FINNA_API_BASE}/record?id={urllib.parse.quote(clean_id)}"
             f"&lng={urllib.parse.quote(lng or 'en-gb')}"
         )
-        req = urllib.request.Request(
-            url,
-            headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
-        )
+        req = urllib.request.Request(url, headers=FINNA_HEADERS)
         with urllib.request.urlopen(req, timeout=12) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         records = data.get("records") or []
