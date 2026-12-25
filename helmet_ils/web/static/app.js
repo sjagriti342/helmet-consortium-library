@@ -268,6 +268,25 @@ function activateTab(tabName) {
 }
 
 async function queryLiveFinnaHelmet({ lookfor, type = "AllFields", format = "", limit = 6, lng = "en-gb" }) {
+  // Query api.finna.fi directly via CORS first (api.finna.fi allows Access-Control-Allow-Origin: *),
+  // avoiding cloud datacenter egress 403 blocks on Render.
+  const corsParams = new URLSearchParams({
+    lookfor,
+    type,
+    limit: String(limit),
+    lng,
+  });
+  corsParams.append("filter[]", 'building:"0/Helmet/"');
+  corsParams.append("facet[]", "format");
+  corsParams.append("facet[]", "building");
+  if (format) corsParams.append("filter[]", `format:"${format}"`);
+  try {
+    const res = await fetch(`https://api.finna.fi/api/v1/search?${corsParams.toString()}`);
+    if (res.ok) return await res.json();
+  } catch {
+    // Fall back to server proxy if direct client CORS is blocked by user network/extension.
+  }
+
   const proxyParams = new URLSearchParams({
     lookfor,
     type,
@@ -275,27 +294,7 @@ async function queryLiveFinnaHelmet({ lookfor, type = "AllFields", format = "", 
     limit: String(limit),
     lng,
   });
-  try {
-    return await api(`/api/finna/live-search?${proxyParams.toString()}`);
-  } catch {
-    // Cloud egress IPs (e.g., Render) may get 403 from api.finna.fi WAF;
-    // api.finna.fi supports Access-Control-Allow-Origin: * for direct browser CORS requests.
-    const corsParams = new URLSearchParams({
-      lookfor,
-      type,
-      limit: String(limit),
-      lng,
-    });
-    corsParams.append("filter[]", 'building:"0/Helmet/"');
-    corsParams.append("facet[]", "format");
-    corsParams.append("facet[]", "building");
-    if (format) corsParams.append("filter[]", `format:"${format}"`);
-    const res = await fetch(`https://api.finna.fi/api/v1/search?${corsParams.toString()}`, {
-      headers: { Accept: "application/json" },
-    });
-    if (!res.ok) throw new Error(`Finna API returned HTTP ${res.status}`);
-    return await res.json();
-  }
+  return await api(`/api/finna/live-search?${proxyParams.toString()}`);
 }
 
 async function runSearch() {

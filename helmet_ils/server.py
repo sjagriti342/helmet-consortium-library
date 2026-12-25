@@ -468,6 +468,8 @@ def create_http_server(app: HelmetApplication) -> ThreadingHTTPServer:
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Access-Control-Allow-Origin", "*")
+            if self.path in {"/", "/static/app.js", "/static/styles.css"}:
+                self.send_header("Cache-Control", "no-cache")
             self.send_header("Content-Length", str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)
