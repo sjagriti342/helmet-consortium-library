@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Helmet Consortium Library System — Helsinki · Espoo · Vantaa · Kauniainen</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div id="notice-banner" class="notice-banner" role="region" aria-label="Service Notice">
+    <div class="container notice-inner">
+      <div class="notice-left">
+        <span class="badge badge-sunny" data-i18n="notice_badge">Notice</span>
+        <span id="notice-text">Loading Helmet Consortium operating notices...</span>
+      </div>
+      <button id="dismiss-notice" class="btn btn-ghost btn-sm" type="button" data-i18n="dismiss">Dismiss</button>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-top">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="32" height="32" fill="none">
+            <rect x="4" y="6" width="40" height="36" rx="12" fill="#4F46E5"/>
+            <path d="M12 16C17 14 22 15.5 24 18C26 15.5 31 14 36 16V32C31 30 26 31.5 24 34C22 31.5 17 30 12 32V16Z" fill="#FFFDF7"/>
+            <path d="M24 18V34" stroke="#4F46E5" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="36" cy="12" r="5" fill="#FBBF24"/>
+            <path d="M36 9.5V14.5M33.5 12H38.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Helmet Consortium</div>
+          <div class="brand-sub">Helsinki · Espoo · Vantaa · Kauniainen · Kids &amp; Family Library</div>
+        </div>
+      </div>
+
+      <form id="global-search-form" class="search-bar" role="search">
+        <select id="search-type-select" aria-label="Search field">
+          <option value="allfields">All fields</option>
+          <option value="title">Title</option>
+          <option value="author">Author</option>
+          <option value="subject">Subject</option>
+          <option value="isbn">ISBN/ISSN</option>
+        </select>
+        <select id="scope-select" aria-label="Filter search by">
+          <option value="everything">Everything</option>
+          <option value="books">Books/Printed Material</option>
+          <option value="periodicals">Periodicals &amp; Magazines</option>
+          <option value="maps">Maps</option>
+          <option value="audio">Audio Recordings</option>
+          <option value="notated-music">Notated Music</option>
+          <option value="film-and-videos">Films, Videos</option>
+          <option value="newspapers">Newspapers</option>
+          <option value="manuscripts">Manuscripts/Mixed Material</option>
+          <option value="photos">Photos, Prints, Drawings</option>
+          <option value="software">Software, E-Resources</option>
+          <option value="legislation">Legislation</option>
+          <option value="personal-narratives">Personal Narratives</option>
+          <option value="web-archives">Web Archives</option>
+          <option value="web-pages">Web Pages</option>
+          <option value="3d-objects">3D Objects</option>
+        </select>
+        <input id="search-input" type="search" placeholder="Find storybooks, maps, music, or adventures..." />
+        <button class="btn btn-primary" type="submit" data-i18n="search_btn">Search</button>
+        <button id="toggle-advanced-btn" class="btn btn-ghost" type="button" data-i18n="adv_btn">Advanced</button>
+      </form>
+
+      <div class="header-actions">
+        <select id="lang-select" aria-label="UI Language">
+          <option value="en-gb">EN</option>
+          <option value="fi">FI</option>
+          <option value="sv">SV</option>
+        </select>
+        <button id="login-btn" class="btn btn-sunny btn-sm" type="button">Login (Library Card)</button>
+        <div class="deploy-pill" id="deploy-pill">Mode: loading...</div>
+      </div>
+    </div>
+
+    <div id="advanced-panel" class="container advanced-panel hidden">
+      <div class="adv-grid">
+        <label>Match Logic
+          <select id="adv-match-mode">
+            <option value="and">With all these (AND)</option>
+            <option value="or">With any of these (OR)</option>
+            <option value="not">With none of these (NOT)</option>
+          </select>
+        </label>
+        <label>Year From <input id="adv-year-from" type="number" placeholder="e.g. 1900" /></label>
+        <label>Year To <input id="adv-year-to" type="number" placeholder="e.g. 2026" /></label>
+        <label class="checkbox-inline">
+          <input id="adv-online-only" type="checkbox" /> Available online only
+        </label>
+        <button id="search-tips-btn" class="btn btn-ghost btn-sm" type="button">Search Tips</button>
+      </div>
+    </div>
+
+    <div class="container browse-strip" aria-label="Quick Browse">
+      <button class="browse-tile tile-books" type="button" onclick="quickBrowseScope('books')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><rect x="3" y="4" width="7" height="16" rx="2" fill="#4F46E5"/><rect x="11" y="6" width="5" height="14" rx="1.5" fill="#F59E0B"/><rect x="17" y="5" width="4" height="15" rx="1.5" fill="#10B981"/></svg>
+        <span>Books</span>
+      </button>
+      <button class="browse-tile tile-mags" type="button" onclick="quickBrowseScope('periodicals')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" fill="#EC4899"/><rect x="7" y="7" width="10" height="4" rx="1" fill="#FFF"/><rect x="7" y="13" width="6" height="4" rx="1" fill="#FDE68A"/></svg>
+        <span>Periodicals</span>
+      </button>
+      <button class="browse-tile tile-maps" type="button" onclick="quickBrowseScope('maps')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M3 6L9 4L15 6L21 4V18L15 20L9 18L3 20V6Z" fill="#0EA5E9"/><circle cx="15" cy="11" r="2.5" fill="#FDE047"/></svg>
+        <span>Maps</span>
+      </button>
+      <button class="browse-tile tile-music" type="button" onclick="quickBrowseScope('notated-music')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M9 17V6L19 4V15" stroke="#8B5CF6" stroke-width="2.5" stroke-linecap="round"/><circle cx="7" cy="17" r="3" fill="#8B5CF6"/><circle cx="17" cy="15" r="3" fill="#EC4899"/></svg>
+        <span>Music</span>
+      </button>
+      <button class="browse-tile tile-audio" type="button" onclick="quickBrowseScope('audio')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M4 14A8 8 0 0 1 20 14" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round"/><rect x="3" y="13" width="4" height="7" rx="2" fill="#0D9488"/><rect x="17" y="13" width="4" height="7" rx="2" fill="#0D9488"/></svg>
+        <span>Audio</span>
+      </button>
+      <button class="browse-tile tile-online" type="button" onclick="quickOnlineOnly()">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><circle cx="12" cy="12" r="9" fill="#F59E0B"/><path d="M9 12L11.5 14.5L16 9.5" stroke="#FFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Available online</span>
+      </button>
+      <button class="browse-tile tile-index" type="button" onclick="openBrowseIndex()">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><circle cx="11" cy="11" r="6" stroke="#4F46E5" stroke-width="2.5"/><path d="M16 16L20 20" stroke="#F43F5E" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <span>Browse Index</span>
+      </button>
+    </div>
+
+    <nav class="container nav-tabs" aria-label="Global Menu">
+      <button class="nav-tab active" data-tab="discovery" data-i18n="tab_discovery">Discovery &amp; Collections</button>
+      <button class="nav-tab" data-tab="circulation" data-i18n="tab_circulation">Circulation &amp; My Account</button>
+      <button class="nav-tab" data-tab="acquisitions" data-i18n="tab_acquisitions">Serials &amp; Acquisitions</button>
+      <button class="nav-tab" data-tab="migration" data-i18n="tab_migration">Sierra ILS Migration</button>
+      <button class="nav-tab" data-tab="services" data-i18n="tab_services">Libraries, Events &amp; Help</button>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <section id="tab-discovery" class="tab-panel active">
+      <div class="kids-hero card mb-md">
+        <div class="kids-hero-copy">
+          <span class="badge badge-sunny">Welcome Young Explorers &amp; Readers!</span>
+          <h1 class="hero-heading">Discover Stories, Maps &amp; Adventures Across Helmet</h1>
+          <p class="muted">Explore books, picture stories, music scores, audio tales, and historic Helsinki maps across Helsinki, Espoo, Vantaa, and Kauniainen libraries.</p>
+          <div class="btn-row mt-md">
+            <button class="btn btn-primary" type="button" onclick="quickSearch('Oodi')">Explore Oodi Library</button>
+            <button class="btn btn-sunny" type="button" onclick="quickBrowseScope('maps')">See Treasure Maps</button>
+            <button class="btn btn-ghost" type="button" onclick="openBrowseIndex()">Browse All Topics</button>
+          </div>
+        </div>
+        <div class="kids-hero-art" aria-hidden="true">
+          <svg viewBox="0 0 320 190" width="320" height="190" fill="none">
+            <rect x="10" y="10" width="300" height="170" rx="24" fill="#EEF2FF"/>
+            <circle cx="52" cy="44" r="18" fill="#FDE68A"/>
+            <circle cx="272" cy="38" r="10" fill="#FCA5A5"/>
+            <path d="M250 148C262 128 286 128 294 148H250Z" fill="#A7F3D0"/>
+            <!-- Cozy Book Stack -->
+            <rect x="26" y="136" width="84" height="18" rx="6" fill="#0EA5E9"/>
+            <rect x="34" y="118" width="72" height="18" rx="6" fill="#F59E0B"/>
+            <rect x="42" y="100" width="60" height="18" rx="6" fill="#EC4899"/>
+            <!-- Friendly Library Owl Mascot -->
+            <ellipse cx="165" cy="108" rx="44" ry="48" fill="#6366F1"/>
+            <ellipse cx="165" cy="118" rx="30" ry="32" fill="#E0E7FF"/>
+            <!-- Owl Ears -->
+            <path d="M130 74L122 52L146 66Z" fill="#4F46E5"/>
+            <path d="M200 74L208 52L184 66Z" fill="#4F46E5"/>
+            <!-- Owl Glasses & Eyes -->
+            <circle cx="148" cy="92" r="14" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="3"/>
+            <circle cx="182" cy="92" r="14" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="3"/>
+            <path d="M162 92H168" stroke="#1E1B4B" stroke-width="3"/>
+            <circle cx="149" cy="92" r="5" fill="#1E1B4B"/>
+            <circle cx="183" cy="92" r="5" fill="#1E1B4B"/>
+            <circle cx="151" cy="90" r="2" fill="#FFFFFF"/>
+            <circle cx="185" cy="90" r="2" fill="#FFFFFF"/>
+            <!-- Owl Beak -->
+            <path d="M160 100L170 100L165 110Z" fill="#F59E0B"/>
+            <!-- Open Glowing Storybook -->
+            <path d="M128 134C144 128 158 130 165 138C172 130 186 128 202 134V164C186 158 172 160 165 168C158 160 144 158 128 164V134Z" fill="#FFFDF7" stroke="#4F46E5" stroke-width="2.5"/>
+            <path d="M165 138V168" stroke="#4F46E5" stroke-width="2"/>
+            <!-- Floating Stars & Music Note -->
+            <path d="M242 58L246 66L255 67L248 73L250 82L242 77L234 82L236 73L229 67L238 66Z" fill="#FBBF24"/>
+            <path d="M88 46V68" stroke="#0D9488" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="83" cy="70" r="5" fill="#0D9488"/>
+            <path d="M88 46L102 42V50L88 54" fill="#0D9488"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="trending-row">
+        <span class="ui-label" data-i18n="top_searches">Top Searches:</span>
+        <div id="trending-chips" class="chip-row"></div>
+        <div class="api-links">
+          <button id="save-search-btn" class="btn btn-ghost btn-sm" type="button">Save Search</button>
+          <button id="preview-json-btn" class="btn btn-ghost btn-sm" type="button">?fo=json</button>
+          <button id="preview-yaml-btn" class="btn btn-ghost btn-sm" type="button">?fo=yaml</button>
+          <button id="preview-rss-btn" class="btn btn-ghost btn-sm" type="button">?fo=rss</button>
+          <button id="preview-finna-v1-btn" class="btn btn-ghost btn-sm" type="button">/api/v1/search</button>
+        </div>
+      </div>
+
+      <div class="collections-strip">
+        <div class="section-head">
+          <h2 data-i18n="featured_collections">Featured Digital Collections</h2>
+          <span class="muted">loc.gov Open Data · Helmet Finna Holdings · IIIF Manifests</span>
+        </div>
+        <div id="collections-grid" class="grid-3"></div>
+      </div>
+
+      <div class="discovery-layout">
+        <aside class="facet-sidebar card">
+          <h3 data-i18n="refine_results">Narrow Search</h3>
+          <div id="facet-groups"></div>
+          <button id="clear-facets-btn" class="btn btn-ghost btn-sm" type="button">Clear Filters</button>
+        </aside>
+
+        <div class="results-column">
+          <div class="results-header">
+            <div>
+              <h2 id="results-count">Catalog Results</h2>
+              <span class="muted" id="active-filter-label">Scope: Everything</span>
+            </div>
+            <div class="toolbar-right">
+              <select id="sort-select" aria-label="Sort results">
+                <option value="relevance">Sort: Relevance</option>
+                <option value="year_desc">Year (newest first)</option>
+                <option value="year_asc">Year (oldest first)</option>
+                <option value="title">Title (A–Z)</option>
+                <option value="author">Author (A–Z)</option>
+                <option value="recent">Last added</option>
+              </select>
+              <select id="view-select" aria-label="View mode">
+                <option value="detailed">Detailed view</option>
+                <option value="compact">Compact list</option>
+              </select>
+            </div>
+          </div>
+          <div id="results-list" class="results-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-circulation" class="tab-panel">
+      <div id="account-banner" class="card mb-md">
+        <div class="section-head">
+          <h3>My Helmet Account &amp; Reading Lists</h3>
+          <span class="muted" id="account-status-text">Not logged in — use Login (Library Card) or test with HELMET-1001 / PIN 1234.</span>
+        </div>
+        <div id="account-overview"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Checkout / Return Desk</h3>
+          <form id="checkout-form" class="stack-form">
+            <label>Item Barcode <input name="barcode" placeholder="e.g. HEL-000101" required /></label>
+            <label>Patron Card <input name="card_number" placeholder="e.g. HELMET-1001" required /></label>
+            <label>Branch
+              <select name="branch_code" class="branch-select"></select>
+            </label>
+            <button class="btn btn-primary" type="submit">Checkout Loan</button>
+          </form>
+          <hr class="divider" />
+          <form id="return-form" class="stack-form">
+            <label>Return Item Barcode <input name="barcode" placeholder="e.g. HEL-000101" required /></label>
+            <label>Return Branch
+              <select name="return_branch" class="branch-select"></select>
+            </label>
+            <button class="btn btn-ghost" type="submit">Check In Return</button>
+          </form>
+          <div id="circ-feedback" class="feedback-box"></div>
+        </div>
+
+        <div class="card">
+          <h3>Place Consortium Reservation (Hold)</h3>
+          <form id="hold-form" class="stack-form">
+            <label>Title ID <input name="title_id" type="number" min="1" value="1" required /></label>
+            <label>Patron Card <input name="card_number" placeholder="e.g. HELMET-1002" required /></label>
+            <label>Pickup Library
+              <select name="pickup_branch" class="branch-select"></select>
+            </label>
+            <button class="btn btn-primary" type="submit">Place Hold</button>
+          </form>
+          <hr class="divider" />
+          <h3>Register Helmet Patron</h3>
+          <form id="patron-form" class="stack-form">
+            <label>Card Number <input name="card_number" placeholder="HELMET-1099" required /></label>
+            <label>PIN (4+ chars) <input name="pin" type="password" value="1234" required /></label>
+            <label>Full Name <input name="full_name" placeholder="Katriina Mäkinen" required /></label>
+            <label>Email <input name="email" type="email" placeholder="katriina@example.fi" required /></label>
+            <label>Municipality
+              <select name="municipality">
+                <option>Helsinki</option>
+                <option>Espoo</option>
+                <option>Vantaa</option>
+                <option>Kauniainen</option>
+              </select>
+            </label>
+            <label>Home Branch <select name="home_branch" class="branch-select"></select></label>
+            <button class="btn btn-ghost" type="submit">Register Patron</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-lg">
+        <div class="card">
+          <h3>Active Loans</h3>
+          <div id="loans-table" class="table-wrap"></div>
+        </div>
+        <div class="card">
+          <h3>Reservations Queue</h3>
+          <div id="holds-table" class="table-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-acquisitions" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Magazine &amp; Serial Issue Check-In</h3>
+          <form id="serial-form" class="stack-form">
+            <label>Serial Title ID <input name="title_id" type="number" min="1" value="4" required /></label>
+            <label>ISSN <input name="issn" value="0355-2047" required /></label>
+            <label>Volume <input name="volume" value="Vol. 43" required /></label>
+            <label>Issue Number <input name="issue_number" value="No. 1" required /></label>
+            <label>Published Date <input name="published_date" value="2026-12-25" required /></label>
+            <label>Branch <select name="branch_code" class="branch-select"></select></label>
+            <button class="btn btn-primary" type="submit">Check In Issue</button>
+          </form>
+          <div id="serials-list" class="mt-md"></div>
+        </div>
+
+        <div class="card">
+          <h3>Acquisitions &amp; Municipal Funds</h3>
+          <div id="funds-summary" class="mb-md"></div>
+          <form id="po-form" class="stack-form">
+            <label>PO Number <input name="po_number" placeholder="PO-HEL-2026-009" required /></label>
+            <label>Title <input name="title_name" placeholder="Modern Nordic Libraries" required /></label>
+            <label>Creator <input name="creator" placeholder="Kallio, Sanna" required /></label>
+            <label>Target Branch <select name="target_branch" class="branch-select"></select></label>
+            <label>Quantity <input name="quantity" type="number" min="1" value="2" required /></label>
+            <label>Unit Price (EUR) <input name="unit_price_eur" type="number" step="0.01" value="34.50" required /></label>
+            <button class="btn btn-primary" type="submit">Create Purchase Order</button>
+          </form>
+          <div id="po-list" class="mt-md"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-migration" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Live Helmet Finna Open API (api.finna.fi)</h3>
+          <p class="muted">Query the real public Finna API v1 scoped to <code>building:"0/Helmet/"</code> (Helsinki, Espoo, Vantaa, Kauniainen) and import live records into this local ILS.</p>
+          <form id="finna-live-form" class="stack-form">
+            <label>Search Term (lookfor) <input name="lookfor" value="Muumi" required /></label>
+            <label>Search Field (type)
+              <select name="type">
+                <option value="AllFields">AllFields</option>
+                <option value="Title">Title</option>
+                <option value="Author">Author</option>
+                <option value="Subject">Subject</option>
+              </select>
+            </label>
+            <label>Format Filter (optional)
+              <select name="format">
+                <option value="">All Formats</option>
+                <option value="0/Book/">Books (0/Book/)</option>
+                <option value="0/Sound/">Audio (0/Sound/)</option>
+                <option value="0/Map/">Maps (0/Map/)</option>
+                <option value="0/MusicalScore/">Music Scores (0/MusicalScore/)</option>
+              </select>
+            </label>
+            <div class="btn-row">
+              <button class="btn btn-primary" type="submit">Query Live Finna API</button>
+              <button id="view-openapi-btn" class="btn btn-ghost" type="button">View Local /api/v1/?openapi</button>
+            </div>
+          </form>
+          <div id="finna-live-meta" class="muted mt-md"></div>
+          <div id="finna-live-results" class="mt-md"></div>
+        </div>
+
+        <div class="card">
+          <h3>Sierra ILS Data Migration Pipeline</h3>
+          <p class="muted">Import bibliographic records, item holdings, and patron accounts exported from legacy Sierra ILS with dry-run validation and audit history.</p>
+          <textarea id="sierra-json" class="code-textarea" rows="10"></textarea>
+          <div class="btn-row mt-md">
+            <button id="sierra-dryrun-btn" class="btn btn-ghost" type="button">Validate (Dry Run)</button>
+            <button id="sierra-import-btn" class="btn btn-primary" type="button">Execute Sierra Migration</button>
+          </div>
+          <pre id="migration-output" class="code-preview mt-md"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-services" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Helmet Libraries &amp; Opening Status</h3>
+          <div id="branches-list"></div>
+          <hr class="divider" />
+          <h3>Library Events</h3>
+          <div class="btn-row mb-md">
+            <select id="event-category-select">
+              <option value="all">All events</option>
+              <option value="Training and courses">Training and courses</option>
+              <option value="Language Cafés and discussion groups">Language Cafés</option>
+              <option value="Story hours">Story hours</option>
+              <option value="Music">Music</option>
+            </select>
+          </div>
+          <div id="events-list"></div>
+        </div>
+
+        <div class="card">
+          <h3>Ask a Librarian</h3>
+          <form id="ticket-form" class="stack-form">
+            <label>Your Name <input name="patron_name" required /></label>
+            <label>Email <input name="patron_email" type="email" required /></label>
+            <label>City
+              <select name="city">
+                <option>Helsinki</option>
+                <option>Espoo</option>
+                <option>Vantaa</option>
+                <option>Kauniainen</option>
+              </select>
+            </label>
+            <label>Topic <input name="topic" placeholder="Research / Digital Collections / Loans" required /></label>
+            <label>Question <textarea name="question" rows="2" required></textarea></label>
+            <button class="btn btn-primary" type="submit">Submit Inquiry</button>
+          </form>
+          <div id="tickets-list" class="mt-md"></div>
+
+          <hr class="divider" />
+          <h3>Customer Acquisition Request</h3>
+          <form id="acq-req-form" class="stack-form">
+            <label>Your Name <input name="requester_name" required /></label>
+            <label>Email <input name="requester_email" type="email" required /></label>
+            <label>Requested Title <input name="title_name" required /></label>
+            <label>Author / Creator <input name="creator" required /></label>
+            <label>ISBN / Notes <input name="notes" placeholder="Optional ISBN or reason" /></label>
+            <button class="btn btn-ghost" type="submit">Request Purchase</button>
+          </form>
+          <div id="acq-req-list" class="mt-md"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal card">
+      <div class="modal-head">
+        <h3 id="modal-title">Inspector</h3>
+        <button id="modal-close" class="btn btn-ghost btn-sm" type="button">Close</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "helmet-library-system"
+version = "0.1.0"
+description = "Modern SaaS & On-Premise Library System for the Helmet Consortium (Helsinki, Espoo, Vantaa, Kauniainen) inspired by loc.gov discovery and built for Sierra ILS migration."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+helmet-ils = "helmet_ils.server:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

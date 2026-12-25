@@ -1,0 +1,29 @@
+services:
+  helmet-saas:
+    build: .
+    profiles: ["saas"]
+    ports:
+      - "8080:8080"
+    environment:
+      HELMET_DEPLOY_MODE: saas
+      HELMET_HOST: 0.0.0.0
+      HELMET_PORT: "8080"
+      HELMET_DB_PATH: /data/helmet_saas.db
+    volumes:
+      - helmet_saas_data:/data
+
+  helmet-onprem:
+    build: .
+    profiles: ["on-premise"]
+    ports:
+      - "8080:8080"
+    environment:
+      HELMET_DEPLOY_MODE: on-premise
+      HELMET_HOST: 0.0.0.0
+      HELMET_PORT: "8080"
+      HELMET_DB_PATH: /var/lib/helmet/helmet_onprem.db
+    volumes:
+      - ./onprem-data:/var/lib/helmet
+
+volumes:
+  helmet_saas_data:

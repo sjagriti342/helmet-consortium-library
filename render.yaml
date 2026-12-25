@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: helmet-consortium-library
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeploy: true
+    healthCheckPath: /healthz
+    envVars:
+      - key: HELMET_DEPLOY_MODE
+        value: saas
+      - key: HELMET_HOST
+        value: 0.0.0.0
+      - key: HELMET_DB_PATH
+        value: /tmp/helmet_library.db
+    # Optional: For persistent SQLite storage across restarts/deploys,
+    # upgrade `plan` above to `starter`, set HELMET_DB_PATH to /data/helmet_library.db,
+    # and uncomment:
+    # disk:
+    #   name: helmet-data
+    #   mountPath: /data
+    #   sizeGB: 1
